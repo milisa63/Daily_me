@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Day</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f2;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #9a9a9a;
+    --accent: #2a2a2a;
+    --line: #e8e4df;
+    --done: #c8c4be;
+    --check: #4a4a4a;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 60px;
+    color: var(--text);
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 36px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .date-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .day-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .day-title span {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 28px;
+  }
+
+  /* Section */
+  .section {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease both;
+    border: 1px solid var(--line);
+  }
+
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.1s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  .count-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Todo */
+  .todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: opacity 0.2s;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .todo-item:last-child { border-bottom: none; }
+
+  .todo-item:active { opacity: 0.6; }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    background: transparent;
+  }
+
+  .todo-item.done .checkbox {
+    background: var(--check);
+    border-color: var(--check);
+  }
+
+  .checkbox svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.15s ease;
+  }
+
+  .todo-item.done .checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .todo-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    flex: 1;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .todo-item.done .todo-text {
+    color: var(--done);
+    text-decoration: line-through;
+    text-decoration-color: var(--done);
+  }
+
+  /* Add todo */
+  .add-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    margin-top: 4px;
+  }
+
+  .add-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1.5px dashed var(--line);
+    flex-shrink: 0;
+  }
+
+  .add-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    caret-color: var(--text);
+  }
+
+  .add-input::placeholder {
+    color: var(--muted);
+  }
+
+  /* Notes */
+  .notes-area {
+    width: 100%;
+    min-height: 140px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    resize: none;
+    caret-color: var(--text);
+  }
+
+  .notes-area::placeholder {
+    color: var(--muted);
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: var(--bg);
+    border-radius: 4px;
+    height: 3px;
+    margin-top: 18px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Footer quote */
+  .footer {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="date-label" id="dateLabel"></div>
+    <div class="day-title" id="dayTitle"></div>
+  </div>
+
+  <!-- To-Do -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">To-do</div>
+      <div class="count-badge" id="countBadge">0 / 0</div>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+
+    <div class="add-row">
+      <div class="add-dot"></div>
+      <input class="add-input" id="addInput" placeholder="Add a task..." />
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Notes</div>
+    </div>
+    <textarea class="notes-area" id="notesArea" placeholder="Write anything on your mind..."></textarea>
+  </div>
+
+  <div class="footer">take it one step at a time ✦</div>
+</div>
+
+<script>
+  // Date
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('dateLabel').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  const dayName = days[now.getDay()];
+  document.getElementById('dayTitle').innerHTML = `${dayName.slice(0,3)}<span>${dayName.slice(3)}</span>`;
+
+  // State
+  const KEY_TODOS = 'myday_todos_' + now.toDateString();
+  const KEY_NOTES = 'myday_notes_' + now.toDateString();
+  let todos = JSON.parse(localStorage.getItem(KEY_TODOS) || '[]');
+  let notes = localStorage.getItem(KEY_NOTES) || '';
+
+  const list = document.getElementById('todoList');
+  const badge = document.getElementById('countBadge');
+  const bar = document.getElementById('progressBar');
+  const addInput = document.getElementById('addInput');
+  const notesArea = document.getElementById('notesArea');
+
+  notesArea.value = notes;
+  notesArea.addEventListener('input', () => {
+    localStorage.setItem(KEY_NOTES, notesArea.value);
+  });
+
+  function save() {
+    localStorage.setItem(KEY_TODOS, JSON.stringify(todos));
+  }
+
+  function updateProgress() {
+    const total = todos.length;
+    const done = todos.filter(t => t.done).length;
+    badge.textContent = `${done} / ${total}`;
+    bar.style.width = total ? (done / total * 100) + '%' : '0%';
+  }
+
+  function renderItem(todo, index) {
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (todo.done ? ' done' : '');
+    li.innerHTML = `
+      <div class="checkbox">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="todo-text">${todo.text}</span>
+    `;
+    li.addEventListener('click', () => {
+      todos[index].done = !todos[index].done;
+      save();
+      render();
+    });
+    return li;
+  }
+
+  function render() {
+    list.innerHTML = '';
+    todos.forEach((t, i) => list.appendChild(renderItem(t, i)));
+    updateProgress();
+  }
+
+  addInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && addInput.value.trim()) {
+      todos.push({ text: addInput.value.trim(), done: false });
+      addInput.value = '';
+      save();
+      render();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
